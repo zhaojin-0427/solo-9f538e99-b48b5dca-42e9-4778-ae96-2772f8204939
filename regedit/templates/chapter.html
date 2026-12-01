@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ ch.title }}{% endblock %}
+{% block content %}
+<h2>{{ ch.title }} <small>（现稿，共 {{ ch.articles|length }} 条）</small></h2>
+
+{% for a in ch.articles %}
+<section class="article">
+  <h3>第{{ a.seq }}条</h3>
+  {% for p in a.paras %}
+  <p class="para"><span class="pno">第{{ p.seq }}段</span>{{ p.text|refmark }}</p>
+  {% endfor %}
+  <div class="ops">
+    {% if a.paras|length > 1 %}
+    <form method="post" action="{{ url_for('split', cid=ch.id) }}"
+          onsubmit="return confirm('确认把第{{ a.seq }}条在第 '+this.after.value+' 段后拆为两条？');">
+      <input type="hidden" name="article" value="{{ a.seq }}">
+      拆条：在第
+      <select name="after">
+        {% for j in range(1, a.paras|length) %}<option value="{{ j }}">{{ j }}</option>{% endfor %}
+      </select>
+      段后分为两条
+      <button type="submit">拆分</button>
+    </form>
+    {% endif %}
+    {% if not loop.last %}
+    <form method="post" action="{{ url_for('merge', cid=ch.id) }}"
+          onsubmit="return confirm('确认把第{{ a.seq }}、{{ a.seq + 1 }}条并为一条？若引用范围会被扩大将退回改稿。');">
+      <input type="hidden" name="article" value="{{ a.seq }}">
+      并条：第{{ a.seq }}、{{ a.seq + 1 }}条并为一条
+      <button type="submit">合并</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+
+{% if refs %}
+<h3>引用一览</h3>
+<table>
+  <tr><th>出处</th><th>引用</th></tr>
+  {% for loc, r in refs %}
+  <tr><td>{{ loc }}</td><td>{{ r }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

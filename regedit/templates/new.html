@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}录入规程{% endblock %}
+{% block content %}
+<h2>录入一章规程</h2>
+<form method="post" class="entry">
+  <label>章标题
+    <input name="title" value="{{ title }}" required>
+  </label>
+  <label>正文
+    <textarea name="body" rows="18" required
+      placeholder="第1条 第一段正文……&#10;第二段正文，可引用[2]或[2-3]。&#10;第2条 ……">{{ body }}</textarea>
+  </label>
+  <button type="submit">保存为现稿</button>
+</form>
+<div class="help">
+  <h3>录入格式</h3>
+  <ul>
+    <li>以「第N条」开头的行开始新的一条，条号须从 1 开始连续编号；该条第一段可写在同一行（可接冒号）。</li>
+    <li>其余每个非空行是当前条的一段。</li>
+    <li>段正文中用 [n] 引用第 n 条，用 [n-m] 引用第 n 至 m 条；引用不得超出本章条数。</li>
+  </ul>
+</div>
+{% endblock %}

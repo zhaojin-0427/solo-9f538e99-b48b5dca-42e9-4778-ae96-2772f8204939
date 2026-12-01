@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      REGEDIT_DB: /data/regedit.db
+      # 生产部署请改成随机长串
+      REGEDIT_SECRET: change-me
+    volumes:
+      - regedit-data:/data
+    restart: unless-stopped
+
+volumes:
+  regedit-data:
