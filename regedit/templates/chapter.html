@@ -43,4 +43,121 @@
   {% endfor %}
 </table>
 {% endif %}
+
+<section class="panel">
+  <h3>编校员签发</h3>
+  <p class="hint">签发稿保留签发当时的条段与引用，之后再改稿不影响已签发版本。</p>
+  <div class="ops">
+    <form method="post" action="{{ url_for('sign_regular', cid=ch.id) }}"
+          onsubmit="return confirm('确认把当前现稿签为常规版？');">
+      <button type="submit">把现稿签为常规版</button>
+    </form>
+    <form method="post" action="{{ url_for('sign_temporary', cid=ch.id) }}" class="schedule">
+      把现稿签为临时版（每章仅一份）：
+      <label>起 <input type="datetime-local" name="start" required></label>
+      <label>止 <input type="datetime-local" name="end" required></label>
+      <button type="submit">签临时版</button>
+    </form>
+  </div>
+  {% if active_temp %}
+  <p class="hint">在排临时版 #{{ active_temp.id }}：{{ active_temp.start_at }} 起、{{ active_temp.end_at }} 止（含起点，不含终点）</p>
+  <div class="ops">
+    <form method="post" action="{{ url_for('reschedule', vid=active_temp.id) }}" class="schedule">
+      改期：
+      <label>起 <input type="datetime-local" name="start" required value="{{ active_temp.start_at.replace(' ', 'T') }}"></label>
+      <label>止 <input type="datetime-local" name="end" required value="{{ active_temp.end_at.replace(' ', 'T') }}"></label>
+      <button type="submit">改期</button>
+    </form>
+    <form method="post" action="{{ url_for('withdraw', vid=active_temp.id) }}"
+          onsubmit="return confirm('确认撤回该临时版？撤回立即生效，已领用记录保留。');">
+      <button type="submit" class="danger">撤回临时版</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <h4>已签发版本</h4>
+  {% if versions %}
+  <table>
+    <tr><th>版本</th><th>类型</th><th>签发时间</th><th>排期（起 / 止）</th><th>状态</th></tr>
+    {% for v in versions %}
+    <tr>
+      <td>#{{ v.id }}</td>
+      <td>{{ '临时版' if v.kind == 'temporary' else '常规版' }}</td>
+      <td>{{ v.signed_at }}</td>
+      <td>
+        {% if v.kind == 'temporary' %}{{ v.start_at }} / {{ v.end_at }}{% else %}—{% endif %}
+      </td>
+      <td>{{ '已撤回' if v.withdrawn else '生效中' if v.kind == 'temporary' else '历史常规版' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="hint">尚未签发任何版本。</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h3>班组领用</h3>
+  <form method="post" action="{{ url_for('preview', cid=ch.id) }}" class="schedule">
+    <label>开工时间 <input type="datetime-local" name="start" required></label>
+    <button type="submit">预览适用稿</button>
+    <a class="btnlink" href="{{ url_for('checkout_page', cid=ch.id) }}">按开工时间取回已领全文</a>
+  </form>
+
+  {% if preview %}
+  <div class="preview">
+    <h4>预览（开工 {{ preview.start_at }}）</h4>
+    {% set pv = preview.applicable %}
+    {% if pv is none %}
+    <p class="flash error">该开工时间没有适用稿：本章尚未签发常规版，且不在临时版排期内。</p>
+    {% else %}
+    <p class="hint">
+      当前适用：<strong>{{ '临时版' if pv.kind == 'temporary' else '常规版' }} #{{ pv.id }}</strong>
+      （{{ pv.signed_at }} 签发{% if pv.kind == 'temporary' %}；排期含起点、不含终点{% endif %}）
+    </p>
+    {% if preview.existing %}
+    <p class="hint">该开工时间已记领用（版本 #{{ preview.existing.version_id }}），
+      <a href="{{ url_for('checkout_page', cid=ch.id, start=preview.start_at) }}">查看入账全文</a>。</p>
+    {% else %}
+    <form method="post" action="{{ url_for('confirm_checkout', cid=ch.id) }}">
+      <input type="hidden" name="start" value="{{ preview.start_at }}">
+      <button type="submit">确认领用此稿</button>
+    </form>
+    {% endif %}
+    {% for a in pv.articles %}
+    <section class="article snapshot">
+      <h3>第{{ a.seq }}条</h3>
+      {% for p in a.paras %}
+      <p class="para"><span class="pno">第{{ p.seq }}段</span>{{ p.text|refmark }}</p>
+      {% endfor %}
+    </section>
+    {% endfor %}
+    {% if not preview.existing %}
+    <form method="post" action="{{ url_for('confirm_checkout', cid=ch.id) }}">
+      <input type="hidden" name="start" value="{{ preview.start_at }}">
+      <button type="submit">确认领用此稿</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <h4>领用记录</h4>
+  {% if checkouts %}
+  <table>
+    <tr><th>开工时间</th><th>入账版本</th><th>类型</th><th>领用时间</th><th>全文</th></tr>
+    {% for co in checkouts %}
+    <tr>
+      <td>{{ co.start_at }}</td>
+      <td>#{{ co.version_id }}</td>
+      <td>{{ '临时版' if co.kind == 'temporary' else '常规版' }}</td>
+      <td>{{ co.checked_at }}</td>
+      <td><a href="{{ url_for('checkout_page', cid=ch.id, start=co.start_at) }}">取回</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="hint">还没有领用记录。</p>
+  {% endif %}
+</section>
 {% endblock %}

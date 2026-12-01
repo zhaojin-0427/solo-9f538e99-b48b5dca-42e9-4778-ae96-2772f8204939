@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}领用全文 · {{ ch.title }}{% endblock %}
+{% block content %}
+<h2>{{ ch.title }} <small>（班组领用全文）</small></h2>
+
+<section class="panel">
+  <form method="get" action="{{ url_for('checkout_page', cid=ch.id) }}" class="schedule">
+    <label>开工时间
+      <input type="datetime-local" name="start" required
+             value="{{ start_raw.replace(' ', 'T') if start_raw else '' }}">
+    </label>
+    <button type="submit">取回当时领用的全文</button>
+    <a class="btnlink" href="{{ url_for('chapter', cid=ch.id) }}">返回章页</a>
+  </form>
+  <p class="hint">同章同一开工时间只领一份；重领或重启后取回的都是首次入账时适用的稿件全文。</p>
+</section>
+
+{% if record %}
+{% set v = record.version %}
+<section class="panel">
+  <h3>开工 {{ record.start_at }} 的领用稿</h3>
+  <p class="hint">
+    入账版本：<strong>{{ '临时版' if v.kind == 'temporary' else '常规版' }} #{{ v.id }}</strong>，
+    {{ v.signed_at }} 签发，领用登记于 {{ record.checked_at }}。
+    {% if v.kind == 'temporary' %}原排期 {{ v.start_at }} 至 {{ v.end_at }}（含起点不含终点）。{% endif %}
+  </p>
+  {% for a in v.articles %}
+  <section class="article snapshot">
+    <h3>第{{ a.seq }}条</h3>
+    {% for p in a.paras %}
+    <p class="para"><span class="pno">第{{ p.seq }}段</span>{{ p.text|refmark }}</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

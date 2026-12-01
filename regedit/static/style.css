@@ -72,3 +72,45 @@ button { cursor: pointer; }
   border-radius: 6px;
   font-size: 0.92rem;
 }
+
+.panel {
+  background: #fff;
+  border: 1px solid #d8dce2;
+  border-radius: 6px;
+  padding: 0.8rem 1.2rem;
+  margin: 1.2rem 0;
+}
+.panel h3 { margin: 0.2rem 0 0.6rem; color: #1f3a5f; }
+.panel h4 { margin: 1rem 0 0.5rem; color: #1f3a5f; }
+.hint { color: #667085; font-size: 0.9rem; margin: 0.3rem 0 0.7rem; }
+.schedule {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.schedule label { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 400; }
+.schedule input[type="datetime-local"] {
+  padding: 0.35rem;
+  font: inherit;
+  border: 1px solid #c3cad3;
+  border-radius: 4px;
+}
+button.danger { border-color: #c0504d; color: #a5302d; }
+.btnlink {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #1f3a5f;
+  border-radius: 4px;
+  color: #1f3a5f;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.preview {
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  background: #f4f7fb;
+  border-radius: 6px;
+}
+.article.snapshot { background: #fbfcfe; }
+.article.snapshot h3 { font-size: 0.95rem; }
